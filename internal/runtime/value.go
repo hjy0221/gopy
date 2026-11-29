@@ -1,7 +1,10 @@
 // Package runtime implements operations on Python values.
 package runtime
 
-import "fmt"
+import (
+	"fmt"
+	"math/big"
+)
 
 // Truth reports whether a supported Python value is true in a condition.
 func Truth(value any) bool {
@@ -10,8 +13,8 @@ func Truth(value any) bool {
 		return false
 	case bool:
 		return v
-	case int64:
-		return v != 0
+	case Integer:
+		return v.value.Sign() != 0
 	case string:
 		return v != ""
 	default:
@@ -41,43 +44,46 @@ func Binary(op string, left, right any) (any, error) {
 		}
 		return nil, fmt.Errorf("unsupported operands for %s", op)
 	}
-	a, aOK := left.(int64)
-	b, bOK := right.(int64)
+	a, aOK := left.(Integer)
+	b, bOK := right.(Integer)
 	if !aOK || !bOK {
 		return nil, fmt.Errorf("%s requires integer operands", op)
 	}
 	switch op {
 	case "+":
-		return a + b, nil
+		return Integer{value: new(big.Int).Add(a.value, b.value)}, nil
 	case "-":
-		return a - b, nil
+		return Integer{value: new(big.Int).Sub(a.value, b.value)}, nil
 	case "*":
-		return a * b, nil
+		return Integer{value: new(big.Int).Mul(a.value, b.value)}, nil
 	case "==":
-		return a == b, nil
+		return a.value.Cmp(b.value) == 0, nil
 	case "!=":
-		return a != b, nil
+		return a.value.Cmp(b.value) != 0, nil
 	case "<":
-		return a < b, nil
+		return a.value.Cmp(b.value) < 0, nil
 	case "<=":
-		return a <= b, nil
+		return a.value.Cmp(b.value) <= 0, nil
 	case ">":
-		return a > b, nil
+		return a.value.Cmp(b.value) > 0, nil
 	case ">=":
-		return a >= b, nil
+		return a.value.Cmp(b.value) >= 0, nil
 	case "//", "%":
-		if b == 0 {
+		if b.value.Sign() == 0 {
 			return nil, fmt.Errorf("division by zero")
 		}
-		q, r := a/b, a%b
-		if r != 0 && (r < 0) != (b < 0) {
-			q--
-			r += b
+		q, r := new(big.Int), new(big.Int)
+		q.QuoRem(a.value, b.value, r)
+		// Python rounds the quotient toward negative infinity. A nonzero
+		// remainder has the divisor's sign, and a == q*b + r still holds.
+		if r.Sign() != 0 && r.Sign() != b.value.Sign() {
+			q.Sub(q, big.NewInt(1))
+			r.Add(r, b.value)
 		}
 		if op == "%" {
-			return r, nil
+			return Integer{value: r}, nil
 		}
-		return q, nil
+		return Integer{value: q}, nil
 	default:
 		return nil, fmt.Errorf("unsupported operator %q", op)
 	}

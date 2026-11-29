@@ -2,8 +2,6 @@ package compiler
 
 import (
 	"fmt"
-	"strconv"
-	"strings"
 
 	"gopy/internal/ast"
 	bc "gopy/internal/bytecode"
@@ -82,9 +80,9 @@ func (c *compiler) expr(expr ast.Expr) {
 	case ast.Literal:
 		switch e.Kind {
 		case "NUMBER":
-			n, err := strconv.ParseInt(strings.ReplaceAll(e.Source, "_", ""), 10, 64)
+			n, err := runtime.ParseInteger(e.Source)
 			if err != nil {
-				c.err = fmt.Errorf("unsupported integer literal %q", e.Source)
+				c.err = err
 				return
 			}
 			c.emit(bc.Push, n)

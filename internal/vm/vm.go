@@ -86,14 +86,11 @@ func (m machine) frame(code *bc.Code, locals map[string]any, depth int) (any, er
 		case bc.Pop:
 			pop()
 		case bc.Unary:
-			n, ok := pop().(int64)
-			if !ok {
-				return nil, fmt.Errorf("unary %s requires an integer", ins.Arg)
+			value, err := runtime.Unary(ins.Arg.(string), pop())
+			if err != nil {
+				return nil, err
 			}
-			if ins.Arg == "-" {
-				n = -n
-			}
-			push(n)
+			push(value)
 		case bc.Binary, bc.Compare:
 			right := pop()
 			left := pop()

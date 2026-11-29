@@ -84,7 +84,7 @@ Here, `printf` is a shell command built into zsh. It writes the text inside the 
 
 ## Supported Python features
 
-Execution supports simple assignments, top-level functions with positional arguments, recursion, `return`, `if/else`, 64-bit integer arithmetic and comparisons, and `print`. Strings support output, concatenation with `+`, comparisons, common escapes, and conditions (an empty string is false). Float literals and chained comparisons are available only for syntax inspection. True division (`/`) and nested functions are outside the current execution subset.
+Execution supports simple assignments, top-level functions with positional arguments, recursion, `return`, `if/else`, arbitrary-precision decimal integer arithmetic and comparisons, and `print`. Strings support output, concatenation with `+`, comparisons, common escapes, and conditions (an empty string is false). Float literals and chained comparisons are available only for syntax inspection. True division (`/`) and nested functions are outside the current execution subset.
 
 ## How it works
 
@@ -108,6 +108,27 @@ From the repository root, run any of these examples. If you are running from sou
 | `gopython examples/conditionals.py` | Even/odd checks with if/else | `True False` |
 | `gopython examples/functions.py` | Functions that call other functions | `25` |
 | `gopython examples/strings.py` | Unicode strings, concatenation, escapes, and empty-string conditions | `안녕!`<br>`Hello, gopy!`<br>`line 1`<br>`line 2`<br>`빈 문자열은 거짓` |
+
+### Large integers and negative division
+
+Integers can grow beyond the signed 64-bit limit. For example, adding 1 to `9223372036854775807` gives `9223372036854775808`. Run the example with either command below.
+
+```sh
+gopython examples/big_integers.py
+# go run
+go run ./cmd/gopy examples/big_integers.py
+```
+
+The four output lines are shown below. `//` rounds the quotient down toward negative infinity. For example, -17 divided by 5 is -3.4, so `-17 // 5` is `-4`. A nonzero `%` remainder has the divisor’s sign, so `-17 % 5` is `3`. These results satisfy `a == (a // b) * b + a % b`.
+
+```text
+9223372036854775808
+10000000000000000000000000000000000000000
+-4 3
+-4 -3
+```
+
+Dividing or taking a remainder by zero reports an error. Decimal integer literals allow underscores between digits, such as `100_000`.
 
 ## Build and test
 
