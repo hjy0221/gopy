@@ -7,6 +7,7 @@ import (
 
 	"gopy/internal/ast"
 	bc "gopy/internal/bytecode"
+	"gopy/internal/runtime"
 )
 
 func Compile(module ast.Module) (*bc.Code, error) {
@@ -87,6 +88,13 @@ func (c *compiler) expr(expr ast.Expr) {
 				return
 			}
 			c.emit(bc.Push, n)
+		case "STRING":
+			value, err := runtime.DecodeString(e.Source)
+			if err != nil {
+				c.err = err
+				return
+			}
+			c.emit(bc.Push, value)
 		case "BOOL":
 			c.emit(bc.Push, e.Source == "True")
 		case "NONE":

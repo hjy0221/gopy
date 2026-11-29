@@ -84,7 +84,7 @@ printf 'print(1 + 2 * 3)' | go run ./cmd/gopy
 
 ## 対応する Python の機能
 
-単純な代入、位置引数を取るトップレベルの関数、再帰呼び出し、`return`、`if/else`、64 ビット整数の演算と比較、`print` を実行できます。文字列・浮動小数点リテラルと連鎖比較は AST で確認できます。これらの構文、通常の除算 (`/`)、入れ子の関数の実行にはまだ対応していません。
+単純な代入、位置引数を取るトップレベルの関数、再帰呼び出し、`return`、`if/else`、64 ビット整数の演算と比較、`print` を実行できます。文字列の出力、`+` による連結、比較、基本的なエスケープ、条件分岐に対応しています。空文字列は偽として扱います。浮動小数点リテラルと連鎖比較は AST で確認できます。浮動小数点、連鎖比較、通常の除算 (`/`)、入れ子の関数の実行にはまだ対応していません。
 
 ## 仕組み
 
@@ -95,6 +95,7 @@ printf 'print(1 + 2 * 3)' | go run ./cmd/gopy
 - `internal/parser/ + internal/ast/` — 構文解析器と構文木
 - `internal/compiler/ + internal/bytecode/` — コンパイラとバイトコードの定義
 - `internal/vm/` — スタック型 VM
+- `internal/runtime/` — Python の値の演算と文字列の解釈
 - `examples/fibonacci.py` — 55 を表示するサンプル
 
 ## その他の実行例
@@ -106,6 +107,7 @@ printf 'print(1 + 2 * 3)' | go run ./cmd/gopy
 | `gopython examples/arithmetic.py` | 整数演算、切り捨て除算、剰余 | `22 12 85`<br>`3 2` |
 | `gopython examples/conditionals.py` | if/else で偶数と奇数を判定 | `True False` |
 | `gopython examples/functions.py` | 関数から別の関数を呼び出す | `25` |
+| `gopython examples/strings.py` | Unicode 文字列、連結、エスケープ、空文字列の条件 | `안녕!`<br>`Hello, gopy!`<br>`line 1`<br>`line 2`<br>`빈 문자열은 거짓` |
 
 ## ビルドとテスト
 

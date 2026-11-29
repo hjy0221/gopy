@@ -84,7 +84,7 @@ Here, `printf` is a shell command built into zsh. It writes the text inside the 
 
 ## Supported Python features
 
-Execution supports simple assignments, top-level functions with positional arguments, recursion, `return`, `if/else`, 64-bit integer arithmetic and comparisons, and `print`. The parser can also show string and floating-point literals and chained comparisons in the AST. These features, true division (`/`), and nested functions are outside the current execution subset.
+Execution supports simple assignments, top-level functions with positional arguments, recursion, `return`, `if/else`, 64-bit integer arithmetic and comparisons, and `print`. Strings support output, concatenation with `+`, comparisons, common escapes, and conditions (an empty string is false). Float literals and chained comparisons are available only for syntax inspection. True division (`/`) and nested functions are outside the current execution subset.
 
 ## How it works
 
@@ -95,6 +95,7 @@ The lexer splits source into tokens. The parser groups those tokens into an AST.
 - `internal/parser/ + internal/ast/` — Parser and syntax tree
 - `internal/compiler/ + internal/bytecode/` — Compiler and bytecode definitions
 - `internal/vm/` — Stack VM
+- `internal/runtime/` — Python value operations and string decoding
 - `examples/fibonacci.py` — Example that prints 55
 
 ## More examples
@@ -106,6 +107,7 @@ From the repository root, run any of these examples. If you are running from sou
 | `gopython examples/arithmetic.py` | Integer arithmetic, floor division, and remainder | `22 12 85`<br>`3 2` |
 | `gopython examples/conditionals.py` | Even/odd checks with if/else | `True False` |
 | `gopython examples/functions.py` | Functions that call other functions | `25` |
+| `gopython examples/strings.py` | Unicode strings, concatenation, escapes, and empty-string conditions | `안녕!`<br>`Hello, gopy!`<br>`line 1`<br>`line 2`<br>`빈 문자열은 거짓` |
 
 ## Build and test
 

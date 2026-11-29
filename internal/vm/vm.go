@@ -5,6 +5,7 @@ import (
 	"io"
 
 	bc "gopy/internal/bytecode"
+	"gopy/internal/runtime"
 )
 
 type builtin func([]any) (any, error)
@@ -96,7 +97,7 @@ func (m machine) frame(code *bc.Code, locals map[string]any, depth int) (any, er
 		case bc.Binary, bc.Compare:
 			right := pop()
 			left := pop()
-			value, err := operation(ins.Arg.(string), left, right)
+			value, err := runtime.Binary(ins.Arg.(string), left, right)
 			if err != nil {
 				return nil, err
 			}
@@ -129,8 +130,7 @@ func (m machine) frame(code *bc.Code, locals map[string]any, depth int) (any, er
 			}
 			push(value)
 		case bc.JumpFalse:
-			switch pop() {
-			case nil, false, int64(0):
+			if !runtime.Truth(pop()) {
 				pc = ins.Arg.(int)
 			}
 		case bc.Jump:
@@ -140,47 +140,4 @@ func (m machine) frame(code *bc.Code, locals map[string]any, depth int) (any, er
 		}
 	}
 	return nil, nil
-}
-
-func operation(op string, left, right any) (any, error) {
-	a, aOK := left.(int64)
-	b, bOK := right.(int64)
-	if !aOK || !bOK {
-		return nil, fmt.Errorf("%s requires integer operands", op)
-	}
-	switch op {
-	case "+":
-		return a + b, nil
-	case "-":
-		return a - b, nil
-	case "*":
-		return a * b, nil
-	case "==":
-		return a == b, nil
-	case "!=":
-		return a != b, nil
-	case "<":
-		return a < b, nil
-	case "<=":
-		return a <= b, nil
-	case ">":
-		return a > b, nil
-	case ">=":
-		return a >= b, nil
-	case "//", "%":
-		if b == 0 {
-			return nil, fmt.Errorf("division by zero")
-		}
-		q, r := a/b, a%b
-		if r != 0 && (r < 0) != (b < 0) {
-			q--
-			r += b
-		}
-		if op == "%" {
-			return r, nil
-		}
-		return q, nil
-	default:
-		return nil, fmt.Errorf("unsupported operator %q", op)
-	}
 }

@@ -84,7 +84,7 @@ printf 'print(1 + 2 * 3)' | go run ./cmd/gopy
 
 ## 지원하는 Python 문법
 
-단순 대입, 위치 인수를 받는 최상위 함수, 재귀 호출, `return`, `if/else`, 64비트 정수 연산과 비교, `print`를 실행할 수 있습니다. 문자열·실수 리터럴과 연쇄 비교는 AST에서 확인할 수 있습니다. 해당 문법과 일반 나눗셈(`/`), 중첩 함수의 실행은 아직 지원하지 않습니다.
+단순 대입, 위치 인수를 받는 최상위 함수, 재귀 호출, `return`, `if/else`, 64비트 정수 연산과 비교, `print`를 실행할 수 있습니다. 문자열 출력, `+` 연결, 비교, 기본 이스케이프 문자, 조건문을 지원합니다. 빈 문자열은 거짓으로 처리합니다. 실수 리터럴과 연쇄 비교는 AST에서 확인할 수 있습니다. 실수와 연쇄 비교, 일반 나눗셈(`/`), 중첩 함수의 실행은 아직 지원하지 않습니다.
 
 ## 동작 원리
 
@@ -95,6 +95,7 @@ Lexer는 소스를 토큰으로 나눕니다. Parser는 토큰을 AST로 묶습�
 - `internal/parser/ + internal/ast/` — 파서와 구문 트리
 - `internal/compiler/ + internal/bytecode/` — 컴파일러와 바이트코드 정의
 - `internal/vm/` — 스택 VM
+- `internal/runtime/` — Python 값 연산과 문자열 해석
 - `examples/fibonacci.py` — 55를 출력하는 예제
 
 ## 다른 실행 예제
@@ -106,6 +107,7 @@ Lexer는 소스를 토큰으로 나눕니다. Parser는 토큰을 AST로 묶습�
 | `gopython examples/arithmetic.py` | 정수 연산, 몫과 나머지 | `22 12 85`<br>`3 2` |
 | `gopython examples/conditionals.py` | if/else로 짝수와 홀수 판별 | `True False` |
 | `gopython examples/functions.py` | 함수 안에서 다른 함수 호출 | `25` |
+| `gopython examples/strings.py` | 유니코드 문자열, 연결, 이스케이프 문자, 빈 문자열 조건 | `안녕!`<br>`Hello, gopy!`<br>`line 1`<br>`line 2`<br>`빈 문자열은 거짓` |
 
 ## 빌드와 테스트
 
