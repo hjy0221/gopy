@@ -20,12 +20,21 @@ type If struct {
 	Test       Expr
 	Body, Else []Stmt
 }
+type While struct {
+	Test       Expr
+	Body, Else []Stmt
+}
+type Break struct{}
+type Continue struct{}
 type Return struct{ Value Expr }
 
 func (Assign) stmt()   {}
 func (ExprStmt) stmt() {}
 func (Function) stmt() {}
 func (If) stmt()       {}
+func (While) stmt()    {}
+func (Break) stmt()    {}
+func (Continue) stmt() {}
 func (Return) stmt()   {}
 
 type Name struct{ Identifier string }

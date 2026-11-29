@@ -84,7 +84,7 @@ Here, `printf` is a shell command built into zsh. It writes the text inside the 
 
 ## Supported Python features
 
-Execution supports simple assignments, top-level functions with positional arguments, recursion, `return`, `if/else`, arbitrary-precision decimal integer arithmetic and comparisons, and `print`. Strings support output, concatenation with `+`, comparisons, common escapes, and conditions (an empty string is false). Float literals and chained comparisons are available only for syntax inspection. True division (`/`) and nested functions are outside the current execution subset.
+Execution supports simple assignments, top-level functions with positional arguments, recursion, `return`, `if/else`, `while`, `break`, `continue`, arbitrary-precision decimal integer arithmetic and comparisons, and `print`. Strings support output, concatenation with `+`, comparisons, common escapes, and conditions (an empty string is false). Float literals and chained comparisons are available only for syntax inspection. True division (`/`) and nested functions are outside the current execution subset.
 
 ## How it works
 
@@ -108,6 +108,23 @@ From the repository root, run any of these examples. If you are running from sou
 | `gopython examples/conditionals.py` | Even/odd checks with if/else | `True False` |
 | `gopython examples/functions.py` | Functions that call other functions | `25` |
 | `gopython examples/strings.py` | Unicode strings, concatenation, escapes, and empty-string conditions | `안녕!`<br>`Hello, gopy!`<br>`line 1`<br>`line 2`<br>`빈 문자열은 거짓` |
+| `gopython examples/fibonacci_while.py` | Fibonacci with a loop | `55` |
+| `gopython examples/while.py` | Skip an iteration, stop a loop, and run a loop else block | `1`<br>`3`<br>`4`<br>`done` |
+
+### While loops
+
+A `while` loop checks its condition before each repetition. When the condition is true, it runs the indented block and then checks again. In this example, `i = i + 1` advances the counter.
+
+```python
+i = 1
+while i <= 3:
+    print(i)
+    i = i + 1
+```
+
+`break` ends the nearest loop. `continue` skips the remaining statements in that repetition and checks the condition again. A `while ... else` block runs when the condition becomes false, including when it is false at the start. Leaving the loop with `break` skips its `else` block.
+
+The Fibonacci example uses a loop and prints `55`. The loop-control example prints `1`, `3`, `4`, and `done` on separate lines.
 
 ### Large integers and negative division
 

@@ -18,6 +18,13 @@ func Compile(module ast.Module) (*bc.Code, error) {
 type compiler struct {
 	code *bc.Code
 	err  error
+	loop *loop
+}
+
+type loop struct {
+	start  int
+	breaks []int
+	parent *loop
 }
 
 func (c *compiler) emit(op bc.Op, arg any) int {
@@ -53,6 +60,32 @@ func (c *compiler) body(body []ast.Stmt) {
 			c.patch(skip)
 			c.body(s.Else)
 			c.patch(end)
+		case ast.While:
+			start := len(c.code.Instructions)
+			c.expr(s.Test)
+			end := c.emit(bc.JumpFalse, 0)
+			current := &loop{start: start, parent: c.loop}
+			c.loop = current
+			c.body(s.Body)
+			c.loop = current.parent
+			c.emit(bc.Jump, start)
+			c.patch(end)
+			c.body(s.Else)
+			for _, jump := range current.breaks {
+				c.patch(jump)
+			}
+		case ast.Break:
+			if c.loop == nil {
+				c.err = fmt.Errorf("break outside loop")
+				return
+			}
+			c.loop.breaks = append(c.loop.breaks, c.emit(bc.Jump, 0))
+		case ast.Continue:
+			if c.loop == nil {
+				c.err = fmt.Errorf("continue outside loop")
+				return
+			}
+			c.emit(bc.Jump, c.loop.start)
 		case ast.Function:
 			if c.code.Name != "<module>" {
 				c.err = fmt.Errorf("nested functions are not supported")

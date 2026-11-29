@@ -12,6 +12,7 @@ type parser struct {
 	current   lexer.Token
 	err       error
 	functions int
+	loops     int
 }
 
 func Parse(source string) (ast.Module, error) {
@@ -63,7 +64,7 @@ func (p *parser) keyword(word string) bool {
 
 func (p *parser) name() string {
 	switch p.current.Literal {
-	case "def", "if", "else", "return", "True", "False", "None":
+	case "def", "if", "else", "while", "break", "continue", "return", "True", "False", "None":
 		p.fail("expected a name")
 	}
 	return p.expect(lexer.Identifier).Literal
@@ -113,7 +114,10 @@ func (p *parser) statement() ast.Stmt {
 		}
 		p.expect(lexer.RParen)
 		p.functions++
+		outerLoops := p.loops
+		p.loops = 0
 		body := p.suite()
+		p.loops = outerLoops
 		p.functions--
 		return ast.Function{Name: name, Params: params, Body: body}
 	case p.keyword("if"):
@@ -128,6 +132,31 @@ func (p *parser) statement() ast.Stmt {
 			otherwise = p.suite()
 		}
 		return ast.If{Test: test, Body: body, Else: otherwise}
+	case p.keyword("while"):
+		p.next()
+		test := p.expression(1)
+		p.loops++
+		body := p.suite()
+		p.loops--
+		for p.take(lexer.Newline) {
+		}
+		var otherwise []ast.Stmt
+		if p.keyword("else") {
+			p.next()
+			otherwise = p.suite()
+		}
+		return ast.While{Test: test, Body: body, Else: otherwise}
+	case p.keyword("break"), p.keyword("continue"):
+		word := p.current.Literal
+		if p.loops == 0 {
+			p.fail(word + " outside loop")
+		}
+		p.next()
+		p.expect(lexer.Newline)
+		if word == "break" {
+			return ast.Break{}
+		}
+		return ast.Continue{}
 	case p.keyword("return"):
 		if p.functions == 0 {
 			p.fail("return outside function")
